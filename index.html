@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SignEX Budget Planner — Boafo Ye Na</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Mono:wght@300;400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --forest:#0f4a0f;--canopy:#1a6b1a;--leaf:#2d8c2d;--mist:#d4edda;
+  --gold:#c8960c;--amber:#e8b420;--straw:#fde68a;--cream:#faf8f3;
+  --ink:#0a1a08;--slate:#595959;--fog:#d9d9d9;--paper:#f4f2ec;
+  --red:#c0392b;--bred:#fdecea;--navy:#1e3a8a;--sky:#dbeafe;
+  --r:12px;--rs:8px;--sh:0 2px 16px rgba(10,26,8,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--cream);font-family:'Outfit',sans-serif;color:var(--ink);min-height:100vh}
+
+/* HEADER */
+.hdr{background:var(--forest);padding:24px 32px;position:relative;overflow:hidden}
+.hdr::before{content:'';position:absolute;inset:0;opacity:.04;background:repeating-linear-gradient(45deg,#fff 0,#fff 1px,transparent 0,transparent 50%) 0/20px 20px}
+.hdr-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:48px;height:48px;background:var(--gold);border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:20px;color:var(--forest);flex-shrink:0}
+.brand h1{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:#fff;line-height:1.1}
+.brand p{font-size:11px;color:var(--straw);margin-top:2px;letter-spacing:.4px}
+.period-pill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:8px 16px;color:#fff;font-size:12px;text-align:right}
+.period-pill strong{display:block;font-size:14px;color:var(--amber)}
+
+/* CONTAINER */
+.wrap{max-width:1100px;margin:0 auto;padding:28px 20px}
+
+/* TABS */
+.tabs{display:flex;gap:0;margin-bottom:24px;border-bottom:2px solid var(--fog);overflow-x:auto}
+.tab{padding:10px 18px;font-size:13px;font-weight:500;cursor:pointer;color:var(--slate);border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;transition:.15s;flex-shrink:0}
+.tab.active{color:var(--forest);border-bottom-color:var(--forest);font-weight:600}
+.tab-panel{display:none}.tab-panel.active{display:block}
+
+/* CARD */
+.card{background:#fff;border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;margin-bottom:20px}
+.ch{padding:14px 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--fog)}
+.ch.g{background:var(--forest)}.ch.g *{color:#fff!important}
+.ch.a{background:var(--gold)}.ch.a *{color:#fff!important}
+.ch.b{background:var(--navy)}.ch.b *{color:#fff!important}
+.ch.r{background:var(--red)}.ch.r *{color:#fff!important}
+.ch.t{background:#0f5257}.ch.t *{color:#fff!important}
+.ch.p{background:#6d2e46}.ch.p *{color:#fff!important}
+.ch.wa{background:#075E54}.ch.wa *{color:#fff!important}
+.ci{width:34px;height:34px;border-radius:7px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.cl{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600}
+.cs{font-size:11px;opacity:.8;margin-top:1px}
+.cb{padding:18px 20px}
+
+/* FIELDS */
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.fg{grid-template-columns:1fr}}
+.f{display:flex;flex-direction:column;gap:4px}
+.f label{font-size:11px;font-weight:600;color:var(--slate);text-transform:uppercase;letter-spacing:.5px}
+.f input,.f select,.f textarea{
+  padding:9px 12px;border:1.5px solid var(--fog);border-radius:var(--rs);
+  font-family:'Outfit',sans-serif;font-size:14px;color:var(--ink);
+  background:#fff;transition:border-color .2s;outline:none;width:100%
+}
+.f input:focus,.f select:focus{border-color:var(--canopy)}
+
+/* BUDGET TABLE */
+.bt{width:100%;border-collapse:collapse}
+.bt th{font-size:11px;font-weight:600;color:var(--slate);text-transform:uppercase;letter-spacing:.4px;padding:7px 12px;background:var(--paper);text-align:left;border-bottom:1.5px solid var(--fog)}
+.bt th:last-child{text-align:right}
+.bt td{padding:0;border-bottom:1px solid var(--fog)}
+.bt td label{display:block;padding:9px 12px;font-size:13px;color:var(--ink)}
+.bt td.ac{padding:5px 8px;vertical-align:middle}
+.ai2{width:100%;padding:7px 10px;border:1.5px solid var(--fog);border-radius:var(--rs);font-family:'DM Mono',monospace;font-size:13px;color:var(--navy);background:#fff;text-align:right;outline:none;transition:.2s}
+.ai2:focus{border-color:var(--canopy);background:var(--mist)}
+.ai2::placeholder{color:#bbb}
+.cat-hdr td{background:var(--mist)!important;padding:7px 12px!important}
+.cat-hdr span{font-size:11px;font-weight:700;color:var(--forest);text-transform:uppercase;letter-spacing:.5px}
+.tot-row td{background:var(--forest)}
+.tot-row td label{color:#fff;font-weight:600;font-size:13px;padding:9px 12px}
+.tot-disp{font-family:'DM Mono',monospace;font-size:14px;font-weight:500;color:var(--amber);text-align:right;display:block;padding:7px 12px 7px 0}
+.sur{padding:14px 18px;border-radius:var(--rs);margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sur.pos{background:var(--mist);border:1px solid var(--leaf)}
+.sur.neg{background:var(--bred);border:1px solid var(--red)}
+.sur-lbl{font-size:13px;font-weight:600}
+.sur-msg{font-size:12px;color:var(--slate);margin-top:2px}
+.sur-val{font-family:'DM Mono',monospace;font-size:19px;font-weight:500}
+.sur.pos .sur-val{color:var(--forest)}.sur.neg .sur-val{color:var(--red)}
+
+/* DASHBOARD */
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:18px}
+.stat{background:var(--paper);border-radius:var(--rs);padding:12px 14px;border-left:4px solid var(--canopy)}
+.stat.gd{border-left-color:var(--gold)}.stat.rd{border-left-color:var(--red)}.stat.nv{border-left-color:var(--navy)}
+.sl{font-size:10px;font-weight:600;color:var(--slate);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
+.sv{font-family:'DM Mono',monospace;font-size:17px;font-weight:500;color:var(--ink)}
+.ss{font-size:10px;color:var(--slate);margin-top:2px}
+.rr{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+.rh{display:flex;justify-content:space-between;align-items:center}
+.rn{font-size:12px;font-weight:600}.rp{font-family:'DM Mono',monospace;font-size:12px;font-weight:500}
+.rb{height:7px;background:var(--fog);border-radius:4px;overflow:hidden}
+.rf{height:100%;border-radius:4px;transition:width .5s}
+.rf.g{background:var(--canopy)}.rf.am{background:var(--gold)}.rf.rd{background:var(--red)}
+.rt{font-size:10px;color:var(--slate);margin-top:1px}
+.chart{display:flex;align-items:flex-end;gap:5px;height:96px;padding:0 2px}
+.bw{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bar{width:100%;border-radius:4px 4px 0 0;min-height:4px}
+.bl{font-size:9px;color:var(--slate);text-align:center;line-height:1.2;word-break:break-all}
+
+/* TRACKER TABLES */
+.trk{width:100%;border-collapse:collapse}
+.trk th{background:var(--forest);color:#fff;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;padding:9px 12px;text-align:left}
+.trk th:last-child{text-align:center}
+.trk td{padding:0;border-bottom:1px solid var(--fog)}
+.trk tr:last-child td{border-bottom:none}
+.trk tr:nth-child(even) td{background:var(--paper)}
+.ti{width:100%;padding:7px 10px;border:1.5px solid var(--fog);border-radius:var(--rs);font-family:'DM Mono',monospace;font-size:12px;color:var(--ink);background:transparent;outline:none;text-align:right}
+.ti:focus{border-color:var(--canopy);background:#fff}
+.ti.name{text-align:left;font-family:'Outfit',sans-serif}
+.prog-cell{padding:6px 10px!important;vertical-align:middle}
+.prog-outer{height:10px;background:var(--fog);border-radius:5px;overflow:hidden}
+.prog-inner{height:100%;border-radius:5px;background:var(--canopy);transition:width .4s}
+.pct-lbl{font-size:10px;font-family:'DM Mono',monospace;color:var(--forest);font-weight:500;margin-top:2px}
+.add-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:var(--mist);border:1.5px solid var(--canopy);border-radius:20px;font-size:12px;font-weight:600;color:var(--forest);cursor:pointer;transition:.15s;margin-top:12px}
+.add-btn:hover{background:var(--canopy);color:#fff}
+.del-btn{width:26px;height:26px;border-radius:50%;background:var(--bred);border:none;color:var(--red);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;margin:0 auto;transition:.15s}
+.del-btn:hover{background:var(--red);color:#fff}
+.summary-box{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.sum-card{flex:1;min-width:130px;background:var(--paper);border-radius:var(--rs);padding:12px 14px;border-top:3px solid var(--canopy)}
+.sum-card.gd{border-top-color:var(--gold)}.sum-card.rd{border-top-color:var(--red)}.sum-card.nv{border-top-color:var(--navy)}
+.sum-lbl{font-size:10px;font-weight:600;color:var(--slate);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
+.sum-val{font-family:'DM Mono',monospace;font-size:16px;font-weight:500;color:var(--ink)}
+
+/* BADGES */
+.badge{display:inline-block;font-size:10px;font-weight:600;padding:2px 8px;border-radius:12px;text-transform:uppercase;letter-spacing:.3px}
+.bg{background:var(--mist);color:var(--forest)}.ba{background:#fef3c7;color:#92400e}.br{background:var(--bred);color:var(--red)}
+
+/* BUTTONS */
+.btn{padding:10px 20px;border-radius:var(--rs);font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:.2s;display:inline-flex;align-items:center;gap:7px}
+.btn-g{background:var(--forest);color:#fff}.btn-g:hover{background:var(--canopy)}
+.btn-a{background:var(--gold);color:#fff}.btn-a:hover{background:var(--amber)}
+.btn-o{background:#fff;color:var(--forest);border:2px solid var(--forest)}.btn-o:hover{background:var(--mist)}
+.btn-r{background:var(--red);color:#fff}
+.brow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+
+/* WHATSAPP */
+.wa-online{background:#25D366;border-radius:20px;padding:5px 12px;font-size:11px;color:#fff;font-weight:600;display:flex;align-items:center;gap:5px;white-space:nowrap;margin-left:auto}
+.wa-dot{width:7px;height:7px;background:#fff;border-radius:50%;animation:pulse .8s infinite alternate}
+.wa-window{background:#e5ddd5;min-height:380px;max-height:480px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.wa-bubble-in{display:flex;align-items:flex-end;gap:7px;max-width:76%}
+.wa-bubble-out{display:flex;justify-content:flex-end;margin-left:auto;max-width:76%}
+.wa-avatar{width:30px;height:30px;background:#075E54;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;flex-shrink:0}
+.wa-msg-in{background:#fff;border-radius:0 10px 10px 10px;padding:10px 13px;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.wa-msg-out{background:#dcf8c6;border-radius:10px 0 10px 10px;padding:10px 13px;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.wa-sender{font-size:10px;font-weight:700;color:#075E54;margin-bottom:3px}
+.wa-text{font-size:13px;color:#111;line-height:1.55;white-space:pre-wrap}
+.wa-time{font-size:10px;color:#888;margin-top:4px;text-align:right}
+.wa-chips{background:#f0f0f0;padding:8px 14px;display:flex;gap:7px;flex-wrap:wrap;border-top:1px solid #ddd}
+.wa-chip{background:#fff;border:1.5px solid #25D366;border-radius:18px;padding:5px 12px;font-size:12px;color:#075E54;cursor:pointer;font-weight:500;transition:.15s}
+.wa-chip:hover{background:#25D366;color:#fff}
+.wa-input-row{background:#f0f0f0;padding:8px 10px;display:flex;gap:8px;align-items:center}
+.wa-inp-wrap{flex:1;background:#fff;border-radius:22px;padding:8px 14px;display:flex;align-items:center;gap:7px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.wa-inp{border:none;outline:none;font-family:'Outfit',sans-serif;font-size:13px;flex:1;color:#111;background:transparent}
+.wa-send{width:44px;height:44px;background:#25D366;border:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(37,211,102,.35);flex-shrink:0}
+.wa-cta{padding:14px 18px;background:#fff;border-top:1px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.wa-open{background:#25D366;color:#fff;font-weight:700;font-size:13px;padding:10px 20px;border-radius:22px;text-decoration:none;display:inline-flex;align-items:center;gap:7px;box-shadow:0 2px 6px rgba(37,211,102,.3)}
+
+@keyframes pulse{0%{opacity:1}100%{opacity:.3}}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+@media print{.no-print{display:none!important}.card{box-shadow:none;border:1px solid var(--fog)}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-inner">
+    <div class="brand">
+      <div class="logo">SX</div>
+      <div>
+        <h1>SignEX Capital Solutions</h1>
+        <p>Boafo Ye Na — A Helper is a Neighbour &nbsp;·&nbsp; Personal Budget Planner</p>
+      </div>
+    </div>
+    <div class="period-pill no-print">
+      <span>Budget Period</span>
+      <strong id="hdr-period">—</strong>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- TABS -->
+  <div class="tabs no-print">
+    <div class="tab active"    onclick="go('setup')">① Personal Details</div>
+    <div class="tab"           onclick="go('budget')">② My Budget</div>
+    <div class="tab"           onclick="go('dashboard')">③ Dashboard</div>
+    <div class="tab"           onclick="go('debt')">④ Debt Tracker</div>
+    <div class="tab"           onclick="go('savings')">⑤ Savings Tracker</div>
+    <div class="tab"           onclick="go('chat')">💬 WhatsApp</div>
+  </div>
+
+  <!-- ① PERSONAL DETAILS -->
+  <div id="tab-setup" class="tab-panel active">
+    <div class="card">
+      <div class="ch g"><div class="ci">👤</div>
+        <div><div class="cl">Personal Details</div><div class="cs">Enter your details to personalise your budget planner</div></div>
+      </div>
+      <div class="cb">
+        <div class="fg">
+          <div class="f"><label>Full Name</label><input type="text" id="f-name" placeholder="Your full name"></div>
+          <div class="f"><label>Budget Month</label>
+            <select id="f-month">
+              <option value="">— Select Month —</option>
+              <option>January 2026</option><option>February 2026</option><option>March 2026</option>
+              <option>April 2026</option><option selected>May 2026</option><option>June 2026</option>
+              <option>July 2026</option><option>August 2026</option><option>September 2026</option>
+              <option>October 2026</option><option>November 2026</option><option>December 2026</option>
+              <option>January 2027</option><option>February 2027</option><option>March 2027</option>
+            </select>
+          </div>
+          <div class="f"><label>Location</label><input type="text" id="f-location" placeholder="e.g. Nungua, Accra"></div>
+          <div class="f"><label>Monthly Take-home Income (GHC)</label><input type="number" id="f-income" placeholder="0.00" step="0.01" oninput="prefillIncome()"></div>
+          <div class="f"><label>Budget Goal</label>
+            <select id="f-goal">
+              <option>Save more money</option><option>Pay off debt</option>
+              <option>Start a business</option><option>Grow my business</option>
+              <option>Build emergency fund</option><option>Track all expenses</option>
+              <option>Prepare for investment</option>
+            </select>
+          </div>
+          <div class="f"><label>Occupation / Profession</label><input type="text" id="f-occ" placeholder="e.g. Teacher, Trader, Business owner"></div>
+        </div>
+        <div class="brow">
+          <button class="btn btn-g" onclick="initBudget(); go('budget')">Load My Budget Template →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ② MY BUDGET -->
+  <div id="tab-budget" class="tab-panel">
+    <div class="card">
+      <div class="ch g"><div class="ci">A</div>
+        <div><div class="cl">Monthly Income</div><div class="cs">All income sources this month</div></div>
+      </div>
+      <div class="cb" style="padding:0">
+        <table class="bt"><thead><tr><th style="width:65%">Income Source</th><th>Amount (GHC)</th></tr></thead>
+          <tbody id="inc-body"></tbody>
+          <tfoot><tr class="tot-row"><td><label>TOTAL MONTHLY INCOME (A)</label></td>
+            <td class="ac"><span class="tot-disp" id="tot-inc">GHC 0.00</span></td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch a"><div class="ci">B</div>
+        <div><div class="cl">Monthly Expenses</div><div class="cs">All planned expenditure this month</div></div>
+      </div>
+      <div class="cb" style="padding:0">
+        <table class="bt"><thead><tr><th style="width:65%">Expense Item</th><th>Amount (GHC)</th></tr></thead>
+          <tbody id="exp-body"></tbody>
+          <tfoot><tr class="tot-row"><td><label>TOTAL MONTHLY EXPENSES (B)</label></td>
+            <td class="ac"><span class="tot-disp" id="tot-exp">GHC 0.00</span></td></tr></tfoot>
+        </table>
+      </div>
+      <div class="cb">
+        <div id="sur-box" class="sur pos">
+          <div><div class="sur-lbl">Monthly Surplus / Deficit (A − B)</div>
+            <div class="sur-msg" id="sur-msg">Enter your income and expenses above</div></div>
+          <div class="sur-val" id="sur-val">GHC 0.00</div>
+        </div>
+      </div>
+    </div>
+    <div class="brow no-print">
+      <button class="btn btn-g" onclick="go('dashboard')">View Dashboard →</button>
+      <button class="btn btn-a" onclick="go('debt')">🏦 Debt Tracker →</button>
+      <button class="btn btn-o" onclick="window.print()">🖨 Print / PDF</button>
+      <button class="btn btn-r" onclick="clearAll()" style="margin-left:auto">🗑 Clear All</button>
+    </div>
+  </div>
+
+  <!-- ③ DASHBOARD -->
+  <div id="tab-dashboard" class="tab-panel">
+    <div class="sg" id="stat-grid"></div>
+    <div class="grid2">
+      <div class="card">
+        <div class="ch g"><div class="ci">📊</div><div><div class="cl">Budget Ratios</div></div></div>
+        <div class="cb" id="ratio-panel"></div>
+      </div>
+      <div class="card">
+        <div class="ch a"><div class="ci">📈</div><div><div class="cl">Expense Breakdown</div></div></div>
+        <div class="cb"><div class="chart" id="chart-bars"></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch b"><div class="ci">🎯</div>
+        <div><div class="cl">SMART Analysis</div><div class="cs">Specific · Measurable · Achievable · Realistic · Time-bound</div></div>
+      </div>
+      <div class="cb" id="smart-body"></div>
+    </div>
+  </div>
+
+  <!-- ④ DEBT TRACKER -->
+  <div id="tab-debt" class="tab-panel">
+    <div class="card">
+      <div class="ch r"><div class="ci">🏦</div>
+        <div><div class="cl">Debt Repayment Tracker</div><div class="cs">Track all loans and debts — see your progress to zero</div></div>
+      </div>
+      <div class="cb" style="padding:0">
+        <div style="overflow-x:auto">
+          <table class="trk" id="debt-table">
+            <thead><tr>
+              <th style="min-width:140px">Lender / Loan</th>
+              <th style="min-width:100px">Total Owed (GHC)</th>
+              <th style="min-width:100px">Amount Paid (GHC)</th>
+              <th style="min-width:100px">Monthly Payment</th>
+              <th style="min-width:80px">Rate (%)</th>
+              <th style="min-width:80px">Due Date</th>
+              <th style="min-width:160px">Progress</th>
+              <th style="min-width:50px"></th>
+            </tr></thead>
+            <tbody id="debt-body"></tbody>
+          </table>
+        </div>
+        <div class="cb">
+          <button class="add-btn" onclick="addDebtRow()">+ Add Debt</button>
+          <div class="summary-box" id="debt-summary"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch b"><div class="ci">💡</div>
+        <div><div class="cl">Debt Repayment Strategy</div><div class="cs">Avalanche vs Snowball method</div></div>
+      </div>
+      <div class="cb" id="debt-strategy">
+        <p style="font-size:13px;color:var(--slate)">Add your debts above to see your personalised repayment strategy.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⑤ SAVINGS TRACKER -->
+  <div id="tab-savings" class="tab-panel">
+    <div class="card">
+      <div class="ch t"><div class="ci">💰</div>
+        <div><div class="cl">Monthly Savings Tracker</div><div class="cs">Set targets and track your savings goals month by month</div></div>
+      </div>
+      <div class="cb" style="padding:0">
+        <div style="overflow-x:auto">
+          <table class="trk" id="sav-table">
+            <thead><tr>
+              <th style="min-width:150px">Savings Goal</th>
+              <th style="min-width:110px">Target Amount (GHC)</th>
+              <th style="min-width:110px">Saved So Far (GHC)</th>
+              <th style="min-width:110px">Monthly Top-up</th>
+              <th style="min-width:100px">Target Date</th>
+              <th style="min-width:80px">Where Kept</th>
+              <th style="min-width:160px">Progress</th>
+              <th style="min-width:50px"></th>
+            </tr></thead>
+            <tbody id="sav-body"></tbody>
+          </table>
+        </div>
+        <div class="cb">
+          <button class="add-btn" onclick="addSavRow()">+ Add Savings Goal</button>
+          <div class="summary-box" id="sav-summary"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Monthly Log -->
+    <div class="card">
+      <div class="ch g"><div class="ci">📅</div>
+        <div><div class="cl">Monthly Savings Log</div><div class="cs">Record what you actually saved each month</div></div>
+      </div>
+      <div class="cb" style="padding:0">
+        <div style="overflow-x:auto">
+          <table class="trk" id="log-table">
+            <thead><tr>
+              <th>Month</th>
+              <th>Amount Saved (GHC)</th>
+              <th>Notes / Source</th>
+              <th>Running Total</th>
+              <th></th>
+            </tr></thead>
+            <tbody id="log-body"></tbody>
+          </table>
+        </div>
+        <div class="cb">
+          <button class="add-btn" onclick="addLogRow()">+ Add Month</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⑥ WHATSAPP CHAT -->
+  <div id="tab-chat" class="tab-panel">
+    <div class="card" style="overflow:visible">
+      <div class="ch wa">
+        <div class="ci">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        </div>
+        <div>
+          <div class="cl">Chat with SignEX on WhatsApp</div>
+          <div class="cs">0201 147 833 · Boafo Ye Na</div>
+        </div>
+        <div class="wa-online"><span class="wa-dot"></span>Online</div>
+      </div>
+
+      <div class="wa-window" id="wa-win">
+        <div class="wa-bubble-in">
+          <div class="wa-avatar">SX</div>
+          <div class="wa-msg-in">
+            <div class="wa-sender">SignEX Capital Solutions</div>
+            <div class="wa-text">👋 Hello! Welcome to SignEX — <em>Boafo Ye Na</em>, A Helper is a Neighbour.</div>
+            <div class="wa-time">Now ✓✓</div>
+          </div>
+        </div>
+        <div class="wa-bubble-in">
+          <div class="wa-avatar">SX</div>
+          <div class="wa-msg-in">
+            <div class="wa-text">How can we help you today? 😊
+
+💰 <b>Apply for a loan</b>
+📊 <b>Budget advice</b>
+❓ <b>Loan rates</b>
+📞 <b>Speak to an agent</b></div>
+            <div class="wa-time">Now ✓✓</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wa-chips">
+        <div class="wa-chip" onclick="waSend('I want to apply for a loan')">💰 Apply for a loan</div>
+        <div class="wa-chip" onclick="waSend('I need budget advice')">📊 Budget advice</div>
+        <div class="wa-chip" onclick="waSend('What are your loan rates?')">💬 Loan rates</div>
+        <div class="wa-chip" onclick="waSend('I have a complaint')">⚠️ Complaint</div>
+      </div>
+
+      <div class="wa-input-row">
+        <div class="wa-inp-wrap">
+          <span style="font-size:18px">😊</span>
+          <input class="wa-inp" id="wa-inp" type="text" placeholder="Type a message…"
+            onkeydown="if(event.key==='Enter')waSend()">
+        </div>
+        <button class="wa-send" onclick="waSend()">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+      </div>
+
+      <div class="wa-cta">
+        <div>
+          <div style="font-size:13px;font-weight:600">Continue on WhatsApp</div>
+          <div style="font-size:12px;color:#888;margin-top:2px">Open a live chat with our team now</div>
+        </div>
+        <a id="wa-link" href="https://wa.me/233201147833" target="_blank" rel="noopener" class="wa-open">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Open WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<script>
+// ── NAVIGATION ────────────────────────────────────────────────────────────────
+const TABS = ['setup','budget','dashboard','debt','savings','chat'];
+function go(id) {
+  TABS.forEach(t => {
+    document.getElementById('tab-'+t).classList.toggle('active', t===id);
+  });
+  document.querySelectorAll('.tab').forEach((el,i) => {
+    el.classList.toggle('active', TABS[i]===id);
+  });
+  if (id==='dashboard') recalc();
+  if (id==='debt') updateDebtSummary();
+  if (id==='savings') updateSavSummary();
+}
+
+// ── BUDGET DATA ───────────────────────────────────────────────────────────────
+const INC_ROWS = [
+  "Net Salary / Wage (take-home after tax)",
+  "Business / Trading Income",
+  "Gifts / Allowances",
+  "Investment Income (dividends, interest)",
+  "Rental Income",
+  "Family Support Received",
+  "Other Income",
+];
+const EXP_CATS = {
+  "💰 Pay Yourself First (Savings & Investments)": [
+    "Emergency Fund — Savings (target 3–6 months)",
+    "Investment / Mutual Fund / Stocks",
+    "Retirement / Pension Savings",
+    "Child / Legacy Fund",
+  ],
+  "🙏 Giving": [
+    "Tithe (10% of income)",
+    "Church Offering / Charity",
+    "Family Support / Donations",
+  ],
+  "🏦 Debt Obligations": [
+    "Loan Repayment (SignEX or other)",
+    "Insurance Premium (health, life)",
+    "Hire Purchase / BNPL",
+  ],
+  "🏠 Household & Living": [
+    "Rent / Mortgage",
+    "Electricity Bill (ECG)",
+    "Water Bill (GWCL)",
+    "Gas / LPG",
+    "Internet / Data / Airtime",
+    "Food Stuffs / Groceries",
+    "Transportation / Fuel / Trotro",
+    "School Fees / Education / Child Support",
+    "Clothing / Personal Care",
+    "Medical / Pharmacy / NHIS",
+    "Repairs / Maintenance",
+    "Miscellaneous / Other",
+  ],
+};
+
+// ── INIT BUDGET ───────────────────────────────────────────────────────────────
+function initBudget() {
+  const month = document.getElementById('f-month').value;
+  document.getElementById('hdr-period').textContent = month || '—';
+
+  const iBody = document.getElementById('inc-body');
+  iBody.innerHTML = '';
+  INC_ROWS.forEach(label => {
+    const tr = document.createElement('tr');
+    const pre = label.includes('Salary') ? (parseFloat(document.getElementById('f-income').value)||0) : 0;
+    tr.innerHTML = `<td><label>${label}</label></td>
+      <td class="ac"><input class="ai2 inc-inp" type="number" step="0.01" min="0" placeholder="0.00"
+        value="${pre||''}" oninput="recalc()"></td>`;
+    iBody.appendChild(tr);
+  });
+
+  const eBody = document.getElementById('exp-body');
+  eBody.innerHTML = '';
+  Object.entries(EXP_CATS).forEach(([cat, rows]) => {
+    const ch = document.createElement('tr');
+    ch.className = 'cat-hdr';
+    ch.innerHTML = `<td colspan="2"><span>${cat}</span></td>`;
+    eBody.appendChild(ch);
+    rows.forEach(label => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td><label>${label}</label></td>
+        <td class="ac"><input class="ai2 exp-inp" type="number" step="0.01" min="0"
+          placeholder="0.00" oninput="recalc()"></td>`;
+      eBody.appendChild(tr);
+    });
+  });
+  recalc();
+}
+
+function prefillIncome() {
+  const v = parseFloat(document.getElementById('f-income').value) || 0;
+  const first = document.querySelector('.inc-inp');
+  if (first) { first.value = v || ''; recalc(); }
+}
+
+// ── RECALCULATE ───────────────────────────────────────────────────────────────
+function recalc() {
+  let totInc = 0, totExp = 0;
+  document.querySelectorAll('.inc-inp').forEach(i => totInc += parseFloat(i.value)||0);
+  document.querySelectorAll('.exp-inp').forEach(i => totExp += parseFloat(i.value)||0);
+  const sur = totInc - totExp;
+
+  document.getElementById('tot-inc').textContent = ghc(totInc);
+  document.getElementById('tot-exp').textContent = ghc(totExp);
+  document.getElementById('sur-val').textContent = (sur < 0 ? '− ' : '') + ghc(Math.abs(sur));
+
+  const sb = document.getElementById('sur-box'), sm = document.getElementById('sur-msg');
+  if (sur > 0) {
+    sb.className = 'sur pos';
+    sm.textContent = `✓ You have GHC ${fmt(sur)} left over — save or invest the surplus.`;
+  } else if (sur < 0) {
+    sb.className = 'sur neg';
+    sm.textContent = `⚠️ You are overspending by GHC ${fmt(Math.abs(sur))} — review expenses.`;
+  } else {
+    sb.className = 'sur pos';
+    sm.textContent = 'Your budget is exactly balanced.';
+  }
+
+  if (!document.getElementById('tab-dashboard').classList.contains('active')) return;
+  buildDashboard(totInc, totExp, sur);
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────────────
+function buildDashboard(inc, exp, sur) {
+  const sav = getSav(); const giv = getGiv();
+  const sr = inc > 0 ? sav/inc : 0;
+  const gr = inc > 0 ? giv/inc : 0;
+  const er = inc > 0 ? exp/inc : 0;
+
+  document.getElementById('stat-grid').innerHTML = `
+    <div class="stat"><div class="sl">Total Income</div><div class="sv">${ghc(inc)}</div><div class="ss">This month</div></div>
+    <div class="stat gd"><div class="sl">Total Expenses</div><div class="sv">${ghc(exp)}</div><div class="ss">This month</div></div>
+    <div class="stat ${sur>=0?'':'rd'}"><div class="sl">${sur>=0?'Surplus':'Deficit'}</div><div class="sv">${ghc(Math.abs(sur))}</div><div class="ss">${sur>=0?'Available to save':'Shortfall'}</div></div>
+    <div class="stat nv"><div class="sl">Savings Rate</div><div class="sv">${pc(sr)}</div><div class="ss">Target ≥ 20%</div></div>
+  `;
+
+  document.getElementById('ratio-panel').innerHTML = [
+    {n:'💰 Savings Rate', v:sr, good:sr>=0.2, tgt:'≥ 20%'},
+    {n:'🏦 Expense Ratio', v:er, good:er<=0.8, tgt:'≤ 80%', inv:true},
+    {n:'🙏 Giving Rate',   v:gr, good:gr>=0.1, tgt:'≥ 10%'},
+  ].map(r => {
+    const p = Math.min(r.v*100, 100).toFixed(1);
+    const cls = r.good ? 'g' : (p > 5 ? 'am' : 'rd');
+    return `<div class="rr">
+      <div class="rh"><span class="rn">${r.n}</span><span class="rp" style="color:var(--${r.good?'canopy':'red'})">${p}%</span></div>
+      <div class="rb"><div class="rf ${cls}" style="width:${p}%"></div></div>
+      <div class="rt">Target: ${r.tgt} &nbsp; ${r.good?'✓ On track':'⚠ Needs attention'}</div>
+    </div>`;
+  }).join('');
+
+  // Chart
+  const cats = {}; let cur = '';
+  document.querySelectorAll('#exp-body tr').forEach(tr => {
+    if (tr.classList.contains('cat-hdr')) {
+      cur = tr.querySelector('span').textContent.replace(/[^\w\s]/g,'').trim().split(/\s+/).slice(0,2).join(' ');
+      cats[cur] = 0;
+    } else {
+      const v = parseFloat(tr.querySelector('input')?.value)||0;
+      if (cur) cats[cur] = (cats[cur]||0)+v;
+    }
+  });
+  const entries = Object.entries(cats).filter(([,v])=>v>0);
+  const mx = Math.max(...entries.map(([,v])=>v),1);
+  const clrs = ['#0f4a0f','#c8960c','#1e3a8a','#0f5257','#6d2e46','#c0392b'];
+  document.getElementById('chart-bars').innerHTML = entries.length
+    ? entries.map(([k,v],i)=>`<div class="bw">
+        <div class="bar" style="height:${Math.round(v/mx*88)}px;background:${clrs[i%clrs.length]}"></div>
+        <div class="bl">${k}<br><b style="font-family:DM Mono">${v.toFixed(0)}</b></div>
+      </div>`).join('')
+    : '<div style="color:var(--slate);font-size:12px;padding:20px">Enter expenses to see chart</div>';
+
+  // SMART
+  document.getElementById('smart-body').innerHTML = `<table style="width:100%;border-collapse:collapse"><thead><tr>${
+    ['Principle','Question','Status'].map(h=>`<th style="text-align:left;padding:7px 12px;font-size:11px;font-weight:600;color:var(--slate);text-transform:uppercase;background:var(--paper);border-bottom:1.5px solid var(--fog)">${h}</th>`).join('')
+  }</tr></thead><tbody>${[
+    ['S — Specific',   'Are categories defined?',      true,  '✓ Categories loaded'],
+    ['M — Measurable', 'Is income tracked?',           inc>0, inc>0?`✓ GHC ${fmt(inc)} tracked`:'Enter income'],
+    ['A — Achievable', 'Is savings target realistic?', sr>=0.2, sr>=0.2?`✓ Saving ${pc(sr)} — on target`:`Saving ${pc(sr)} — aim 20%+`],
+    ['R — Realistic',  'Expenses within income?',      sur>=0, sur>=0?`✓ Balanced — GHC ${fmt(sur)} surplus`:`⚠ Deficit GHC ${fmt(Math.abs(sur))}`],
+    ['T — Time-bound', 'Budget period set?',           !!document.getElementById('f-month').value,
+      document.getElementById('f-month').value||'⚠ Set budget month in Setup'],
+  ].map(r=>`<tr style="border-bottom:1px solid var(--fog)">
+    <td style="padding:9px 12px;font-weight:700;font-size:13px;color:var(--forest)">${r[0]}</td>
+    <td style="padding:9px 12px;font-size:12px;color:var(--slate)">${r[1]}</td>
+    <td style="padding:9px 12px"><span class="badge ${r[2]?'bg':'ba'}">${r[3]}</span></td>
+  </tr>`).join('')}</tbody></table>`;
+}
+
+function getSav() {
+  let s=0;
+  document.querySelectorAll('.exp-inp').forEach(i=>{
+    const lbl = i.closest('tr').querySelector('label')?.textContent||'';
+    if(lbl.match(/saving|invest|retirement|emergency|fund|ssnit|reserve|pension|legacy/i)) s+=parseFloat(i.value)||0;
+  });
+  return s;
+}
+function getGiv() {
+  let s=0;
+  document.querySelectorAll('.exp-inp').forEach(i=>{
+    const lbl = i.closest('tr').querySelector('label')?.textContent||'';
+    if(lbl.match(/tithe|charity|church|offering|donation|support|give/i)) s+=parseFloat(i.value)||0;
+  });
+  return s;
+}
+function ghc(n){ return 'GHC '+Math.abs(n).toLocaleString('en-GH',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmt(n){ return Math.abs(n).toLocaleString('en-GH',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function pc(v){ return (v*100).toFixed(1)+'%'; }
+
+function clearAll() {
+  if(!confirm('Clear all figures?')) return;
+  document.querySelectorAll('.inc-inp,.exp-inp').forEach(i=>i.value='');
+  document.getElementById('f-name').value='';
+  recalc();
+}
+
+// ── DEBT TRACKER ──────────────────────────────────────────────────────────────
+let debtId = 0;
+const DEBT_TYPES = ['SignEX Loan','Bank Loan','MoMo Credit','Susu','Family Loan','Credit Card','Mortgage','Other'];
+
+function addDebtRow(name='', total=0, paid=0, monthly=0, rate=0, due='') {
+  const id = ++debtId;
+  const tr = document.createElement('tr');
+  tr.id = 'dr'+id;
+  tr.innerHTML = `
+    <td style="padding:5px 8px"><input class="ti name" placeholder="e.g. SignEX Loan" value="${name}" oninput="updateDebtRow(${id})"></td>
+    <td style="padding:5px 8px"><input class="ti" type="number" min="0" step="0.01" placeholder="0.00" value="${total||''}" oninput="updateDebtRow(${id})"></td>
+    <td style="padding:5px 8px"><input class="ti" type="number" min="0" step="0.01" placeholder="0.00" value="${paid||''}" oninput="updateDebtRow(${id})"></td>
+    <td style="padding:5px 8px"><input class="ti" type="number" min="0" step="0.01" placeholder="0.00" value="${monthly||''}" oninput="updateDebtRow(${id})"></td>
+    <td style="padding:5px 8px"><input class="ti" type="number" min="0" step="0.1" placeholder="0" value="${rate||''}" oninput="updateDebtRow(${id})"></td>
+    <td style="padding:5px 8px"><input class="ti" type="date" value="${due}" oninput="updateDebtRow(${id})" style="text-align:left;font-family:Outfit;font-size:12px"></td>
+    <td class="prog-cell" id="dp${id}"></td>
+    <td style="padding:5px 8px;text-align:center"><button class="del-btn" onclick="document.getElementById('dr${id}').remove();updateDebtSummary()">×</button></td>`;
+  document.getElementById('debt-body').appendChild(tr);
+  updateDebtRow(id);
+}
+
+function updateDebtRow(id) {
+  const tr = document.getElementById('dr'+id);
+  if (!tr) return;
+  const inputs = tr.querySelectorAll('input');
+  const total  = parseFloat(inputs[1].value)||0;
+  const paid   = parseFloat(inputs[2].value)||0;
+  const pct    = total > 0 ? Math.min(paid/total*100, 100) : 0;
+  const remain = Math.max(total-paid, 0);
+  const dp = document.getElementById('dp'+id);
+  const color = pct >= 75 ? '#1a6b1a' : pct >= 40 ? '#c8960c' : '#c0392b';
+  dp.innerHTML = `<div class="prog-outer"><div class="prog-inner" style="width:${pct.toFixed(0)}%;background:${color}"></div></div>
+    <div class="pct-lbl">${pct.toFixed(0)}% paid · GHC ${fmt(remain)} remaining</div>`;
+  updateDebtSummary();
+}
+
+function updateDebtSummary() {
+  let totalDebt=0, totalPaid=0, totalMonthly=0;
+  document.querySelectorAll('#debt-body tr').forEach(tr => {
+    const ins = tr.querySelectorAll('input');
+    if (ins.length < 4) return;
+    totalDebt    += parseFloat(ins[1].value)||0;
+    totalPaid    += parseFloat(ins[2].value)||0;
+    totalMonthly += parseFloat(ins[3].value)||0;
+  });
+  const remain = Math.max(totalDebt - totalPaid, 0);
+  const pct    = totalDebt > 0 ? totalPaid/totalDebt*100 : 0;
+  const months = totalMonthly > 0 ? Math.ceil(remain/totalMonthly) : '—';
+
+  document.getElementById('debt-summary').innerHTML = `
+    <div class="sum-card"><div class="sum-lbl">Total Debt</div><div class="sum-val">${ghc(totalDebt)}</div></div>
+    <div class="sum-card gd"><div class="sum-lbl">Total Paid</div><div class="sum-val">${ghc(totalPaid)}</div></div>
+    <div class="sum-card rd"><div class="sum-lbl">Balance Remaining</div><div class="sum-val">${ghc(remain)}</div></div>
+    <div class="sum-card nv"><div class="sum-lbl">Monthly Payments</div><div class="sum-val">${ghc(totalMonthly)}</div></div>
+    <div class="sum-card"><div class="sum-lbl">Overall Progress</div><div class="sum-val">${pct.toFixed(1)}%</div></div>
+    <div class="sum-card"><div class="sum-lbl">Months to Clear</div><div class="sum-val">${months}</div></div>`;
+
+  // Strategy
+  const rows = [];
+  document.querySelectorAll('#debt-body tr').forEach(tr => {
+    const ins = tr.querySelectorAll('input');
+    if (ins.length < 5) return;
+    const name    = ins[0].value || 'Unnamed';
+    const total   = parseFloat(ins[1].value)||0;
+    const paid    = parseFloat(ins[2].value)||0;
+    const monthly = parseFloat(ins[3].value)||0;
+    const rate    = parseFloat(ins[4].value)||0;
+    const balance = Math.max(total-paid,0);
+    if (balance > 0) rows.push({name, balance, monthly, rate});
+  });
+
+  if (rows.length === 0) {
+    document.getElementById('debt-strategy').innerHTML = '<p style="font-size:13px;color:var(--slate)">Add your debts above to see your personalised repayment strategy.</p>';
+    return;
+  }
+
+  const avalanche = [...rows].sort((a,b)=>b.rate-a.rate);
+  const snowball  = [...rows].sort((a,b)=>a.balance-b.balance);
+  document.getElementById('debt-strategy').innerHTML = `
+    <div class="grid2">
+      <div>
+        <div style="font-size:13px;font-weight:700;color:var(--red);margin-bottom:8px">🔥 Avalanche Method (Recommended)</div>
+        <div style="font-size:12px;color:var(--slate);margin-bottom:10px">Pay highest interest rate first. Saves the most money overall.</div>
+        ${avalanche.map((d,i)=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--fog);font-size:12px">
+          <span><b style="color:var(--forest)">#${i+1}</b> ${d.name}</span>
+          <span style="font-family:DM Mono;color:var(--red)">${d.rate}% · GHC ${fmt(d.balance)}</span>
+        </div>`).join('')}
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:8px">❄️ Snowball Method</div>
+        <div style="font-size:12px;color:var(--slate);margin-bottom:10px">Pay smallest balance first. Gives quick wins and motivation.</div>
+        ${snowball.map((d,i)=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--fog);font-size:12px">
+          <span><b style="color:var(--navy)">#${i+1}</b> ${d.name}</span>
+          <span style="font-family:DM Mono;color:var(--navy)">GHC ${fmt(d.balance)}</span>
+        </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+// ── SAVINGS TRACKER ───────────────────────────────────────────────────────────
+let savId = 0, logId = 0;
+const SAVE_PLACES = ['MoMo Savings','Bank Account','Treasury Bills','Mutual Fund','Susu','Cash at Home','Other'];
+
+function addSavRow(goal='', target=0, saved=0, monthly=0, date='', where='') {
+  const id = ++savId;
+  const tr = document.createElement('tr');
+  tr.id = 'sr'+id;
+  tr.innerHTML = `
+    <td style="padding:5px 8px"><input class="ti name" placeholder="e.g. Emergency Fund" value="${goal}" oninput="updateSavRow(${id})"></td>
+    <td style="padding:5px 8px"><input class="ti" type="number" min="0" step="0.01" placeholder="0.00" value="${target||''}" oninput="updateSavRow(${id})"></td>
+    <td style="padding:5px 8px"><input class="ti" type="number" min="0" step="0.01" placeholder="0.00" value="${saved||''}" oninput="updateSavRow(${id})"></td>
+    <td style="padding:5px 8px"><input class="ti" type="number" min="0" step="0.01" placeholder="0.00" value="${monthly||''}" oninput="updateSavRow(${id})"></td>
+    <td style="padding:5px 8px"><input class="ti" type="month" value="${date}" oninput="updateSavRow(${id})" style="text-align:left;font-family:Outfit;font-size:12px"></td>
+    <td style="padding:5px 8px">
+      <select class="ti" style="text-align:left;font-family:Outfit;font-size:12px" oninput="updateSavRow(${id})">
+        ${SAVE_PLACES.map(p=>`<option ${p===where?'selected':''}>${p}</option>`).join('')}
+      </select>
+    </td>
+    <td class="prog-cell" id="sp${id}"></td>
+    <td style="padding:5px 8px;text-align:center"><button class="del-btn" onclick="document.getElementById('sr${id}').remove();updateSavSummary()">×</button></td>`;
+  document.getElementById('sav-body').appendChild(tr);
+  updateSavRow(id);
+}
+
+function updateSavRow(id) {
+  const tr = document.getElementById('sr'+id);
+  if (!tr) return;
+  const ins = tr.querySelectorAll('input,select');
+  const target  = parseFloat(ins[1].value)||0;
+  const saved   = parseFloat(ins[2].value)||0;
+  const monthly = parseFloat(ins[3].value)||0;
+  const pct     = target > 0 ? Math.min(saved/target*100, 100) : 0;
+  const remain  = Math.max(target-saved, 0);
+  const months  = monthly > 0 ? Math.ceil(remain/monthly) : '—';
+  const color   = pct >= 75 ? '#1a6b1a' : pct >= 40 ? '#c8960c' : '#1e3a8a';
+  const sp = document.getElementById('sp'+id);
+  sp.innerHTML = `<div class="prog-outer"><div class="prog-inner" style="width:${pct.toFixed(0)}%;background:${color}"></div></div>
+    <div class="pct-lbl">${pct.toFixed(0)}% · ${months} months left</div>`;
+  updateSavSummary();
+}
+
+function updateSavSummary() {
+  let totTarget=0, totSaved=0, totMonthly=0;
+  document.querySelectorAll('#sav-body tr').forEach(tr => {
+    const ins = tr.querySelectorAll('input,select');
+    if (ins.length < 4) return;
+    totTarget  += parseFloat(ins[1].value)||0;
+    totSaved   += parseFloat(ins[2].value)||0;
+    totMonthly += parseFloat(ins[3].value)||0;
+  });
+  const pct = totTarget > 0 ? totSaved/totTarget*100 : 0;
+  document.getElementById('sav-summary').innerHTML = `
+    <div class="sum-card"><div class="sum-lbl">Total Savings Target</div><div class="sum-val">${ghc(totTarget)}</div></div>
+    <div class="sum-card gd"><div class="sum-lbl">Total Saved So Far</div><div class="sum-val">${ghc(totSaved)}</div></div>
+    <div class="sum-card rd"><div class="sum-lbl">Still to Save</div><div class="sum-val">${ghc(Math.max(totTarget-totSaved,0))}</div></div>
+    <div class="sum-card nv"><div class="sum-lbl">Monthly Contributions</div><div class="sum-val">${ghc(totMonthly)}</div></div>
+    <div class="sum-card"><div class="sum-lbl">Overall Progress</div><div class="sum-val">${pct.toFixed(1)}%</div></div>`;
+  updateLogRunning();
+}
+
+function addLogRow() {
+  const id = ++logId;
+  const tr = document.createElement('tr');
+  tr.id = 'lr'+id;
+  tr.innerHTML = `
+    <td style="padding:5px 8px">
+      <select class="ti" style="text-align:left;font-family:Outfit;font-size:12px" oninput="updateLogRunning()">
+        ${['January 2026','February 2026','March 2026','April 2026','May 2026','June 2026',
+           'July 2026','August 2026','September 2026','October 2026','November 2026','December 2026',
+           'January 2027','February 2027','March 2027'].map(m=>`<option>${m}</option>`).join('')}
+      </select>
+    </td>
+    <td style="padding:5px 8px"><input class="ti log-amt" type="number" min="0" step="0.01" placeholder="0.00" oninput="updateLogRunning()"></td>
+    <td style="padding:5px 8px"><input class="ti name" placeholder="e.g. Salary surplus" oninput="updateLogRunning()"></td>
+    <td style="padding:5px 8px" id="lr-run${id}"><span style="font-family:DM Mono;font-size:12px;color:var(--forest)">—</span></td>
+    <td style="padding:5px 8px;text-align:center"><button class="del-btn" onclick="document.getElementById('lr${id}').remove();updateLogRunning()">×</button></td>`;
+  document.getElementById('log-body').appendChild(tr);
+}
+
+function updateLogRunning() {
+  let run = 0;
+  document.querySelectorAll('#log-body tr').forEach(tr => {
+    const amtInp = tr.querySelector('.log-amt');
+    if (!amtInp) return;
+    run += parseFloat(amtInp.value)||0;
+    const runCell = tr.querySelector('[id^="lr-run"]');
+    if (runCell) runCell.innerHTML = `<span style="font-family:DM Mono;font-size:12px;color:var(--forest);font-weight:500">${ghc(run)}</span>`;
+  });
+}
+
+// ── WHATSAPP CHAT ─────────────────────────────────────────────────────────────
+const WA_NUM = '233201147833';
+const WA_AUTO = {
+  'loan':    `Great! We'd love to help you with a loan 💰\n\nSignEX offers:\n• Salary Advance: 5%/month\n• SME Working Capital: 6%/month\n• Emergency Loan: same-day\n\nTo apply, please send us:\n1️⃣ Your Ghana Card number\n2️⃣ Monthly income\n3️⃣ Amount needed\n\nTap "Open WhatsApp" to continue live with our team!`,
+  'budget':  `Of course! 📊 A healthy budget follows the SMART rule:\n\n💰 Save first: 20%+ of income\n🙏 Give: 10% tithe/charity\n🏦 Debt: keep below 30%\n🏠 Living: rent, food, transport\n\nTip: Use the Budget tab in this planner to track everything automatically.\n\nWant to share your monthly income? We'll help you build a plan!`,
+  'rate':    `Here are our current loan rates 📋\n\n• Salary Advance: 5% flat/month\n• SME Working Capital: 6% flat/month\n• Processing Fee: 4.5% (one-time)\n\n✓ Disbursed via MoMo within 24 hours\n✓ No hidden fees\n✓ Transparent repayment schedule\n\nSend us your loan amount and we'll calculate exactly what you'd pay!`,
+  'complaint': `We're sorry to hear that 🙏\n\nYour complaint will be:\n• Logged with a reference number\n• Investigated within 48 hours\n• Resolved with a formal response\n\nYou can also escalate to the Bank of Ghana Consumer Protection Department.\n\nPlease describe your issue below and we'll look into it right away.`,
+};
+
+function waSend(preset) {
+  const inp = document.getElementById('wa-inp');
+  const msg = preset || inp.value.trim();
+  if (!msg) return;
+  inp.value = '';
+
+  const win = document.getElementById('wa-win');
+  const now = new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+
+  // Outgoing
+  const out = document.createElement('div');
+  out.className = 'wa-bubble-out';
+  out.innerHTML = `<div class="wa-msg-out"><div class="wa-text">${msg}</div><div class="wa-time">${now} ✓✓</div></div>`;
+  win.appendChild(out);
+  win.scrollTop = win.scrollHeight;
+
+  // Update link
+  const name = document.getElementById('f-name')?.value||'';
+  const pre  = encodeURIComponent((name?`Hi SignEX, this is ${name}. `:'')+msg);
+  document.getElementById('wa-link').href = `https://wa.me/${WA_NUM}?text=${pre}`;
+
+  // Typing indicator
+  const typing = document.createElement('div');
+  typing.id = 'wa-typing';
+  typing.className = 'wa-bubble-in';
+  typing.innerHTML = `<div class="wa-avatar">SX</div>
+    <div class="wa-msg-in">
+      <span style="display:inline-flex;gap:4px;align-items:center">
+        <span style="width:7px;height:7px;background:#aaa;border-radius:50%;animation:pulse .5s infinite"></span>
+        <span style="width:7px;height:7px;background:#aaa;border-radius:50%;animation:pulse .5s .15s infinite"></span>
+        <span style="width:7px;height:7px;background:#aaa;border-radius:50%;animation:pulse .5s .3s infinite"></span>
+      </span>
+    </div>`;
+  win.appendChild(typing);
+  win.scrollTop = win.scrollHeight;
+
+  setTimeout(() => {
+    const t = document.getElementById('wa-typing');
+    if (t) t.remove();
+    const key = Object.keys(WA_AUTO).find(k => msg.toLowerCase().includes(k));
+    const reply = WA_AUTO[key] || `Thanks for your message! 😊\n\nOur team will get back to you shortly.\n\nFor faster help, tap "Open WhatsApp" below to continue live with a SignEX advisor.\n\n📞 Call us: 0201 147 833`;
+    const inc = document.createElement('div');
+    inc.className = 'wa-bubble-in';
+    inc.innerHTML = `<div class="wa-avatar">SX</div>
+      <div class="wa-msg-in">
+        <div class="wa-sender">SignEX Capital Solutions</div>
+        <div class="wa-text">${reply}</div>
+        <div class="wa-time">${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})} ✓✓</div>
+      </div>`;
+    win.appendChild(inc);
+    win.scrollTop = win.scrollHeight;
+  }, 1000 + Math.random()*600);
+}
+
+// ── BOOT ─────────────────────────────────────────────────────────────────────
+// Pre-load default starter debt & savings rows
+addDebtRow('SignEX Loan','','','','','');
+addSavRow('Emergency Fund','','','','','MoMo Savings');
+addSavRow('Investment / Mutual Fund','','','','','Mutual Fund');
+addLogRow();
+initBudget();
+</script>
+</body>
+</html>
